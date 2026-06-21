@@ -108,69 +108,72 @@ lost) and appear in a collapsible section.
 
 ## 3. Deploy to Render (so you both can reach it)
 
-You only do this once. After that, every `git push` redeploys.
+You only do this once. After that, every `git push` redeploys automatically.
 
-### 3a. Put the project on GitHub
+The database (`schema.prisma` provider) is already set to **postgresql**, and
+`render.yaml` is set up so the deploy **creates the database tables and the two
+accounts for you** — no migrations, no Render shell needed.
+
+### 3a. Set your real logins and tokens (do this first)
+
+Open `prisma/seed.ts` and change the two players' `username`, `password`, and
+`pushToken` values. Pick long, random push tokens (these are the secrets the mod
+uses). Then commit the change:
 
 ```bash
-git init
-git add .
-git commit -m "IF2 soul-link tracker"
-# create an empty repo on github.com, then:
+git add prisma/seed.ts
+git commit -m "set real accounts"
+```
+
+### 3b. Put the project on GitHub
+
+Git is already initialized and committed for you. You just need a GitHub repo to
+push to:
+
+1. Go to https://github.com/new, name it `if2-soullink`, leave it **empty**
+   (no README/.gitignore), and click **Create repository**.
+2. Back in this folder, run (replace `<you>` with your GitHub username):
+
+```bash
 git remote add origin https://github.com/<you>/if2-soullink.git
 git push -u origin main
 ```
 
-### 3b. Switch the database to Postgres
+The first push pops a GitHub sign-in window — log in and it uploads.
 
-Render's free database is Postgres, not SQLite. Edit
-`prisma/schema.prisma` and change the one line:
+### 3c. Create the Render services (Blueprint)
 
-```prisma
-datasource db {
-  provider = "postgresql"   // was "sqlite"
-  url      = env("DATABASE_URL")
-}
-```
-
-Then regenerate the migration against Postgres. Easiest path: create the Render
-database first (next step), copy its connection string, then locally run:
-
-```bash
-# temporarily point at the Render DB to generate the migration
-$env:DATABASE_URL="<the Render External Database URL>"
-npx prisma migrate dev --name init
-git add prisma && git commit -m "postgres migration" && git push
-```
-
-### 3c. Create the Render services
-
-1. On https://render.com, click **New → Blueprint**.
-2. Connect your GitHub repo. Render reads `render.yaml` and proposes a **web
+1. Go to https://render.com and sign in (you can sign in with GitHub).
+2. Click **New → Blueprint**.
+3. Choose your `if2-soullink` repo. Render reads `render.yaml` and shows a **web
    service** + a **free Postgres database**.
-3. Click **Apply**. The build runs `prisma migrate deploy` automatically.
-4. `DATABASE_URL`, `SESSION_SECRET`, and `SPRITE_BASE_URLS` are set for you by
-   `render.yaml` (the secret is auto-generated).
+4. Click **Apply**. Render then, automatically:
+   - creates the Postgres database,
+   - sets `DATABASE_URL`, `SESSION_SECRET`, `SPRITE_BASE_URLS`,
+   - builds the site, creates the tables, and seeds the two accounts.
 
-### 3d. Create the two accounts on the live site
+Watch the build log; when it says **Live**, you're done. (First build ~3–5 min.)
 
-After the first successful deploy, open the web service's **Shell** tab on
-Render and run:
-
-```bash
-npm run db:seed
-```
-
-This creates the `sean` and `friend` accounts and prints their push tokens.
-(Alternatively, open Prisma Studio locally pointed at the Render DB.)
-
-### 3e. Note your URLs
+### 3d. Note your URLs
 
 - Site: `https://<your-service>.onrender.com`
 - Sync endpoint (for the mod): `https://<your-service>.onrender.com/api/sync`
 
-> **Heads-up:** Render's free web service sleeps after inactivity; the first
-> request after a nap takes ~30–60 seconds to wake. That's normal.
+Log in with the username/password you set in `seed.ts`. The push tokens are the
+ones you put in `seed.ts` too (used by the mod).
+
+> **Heads-up:** Render's free web service sleeps after ~15 min of inactivity; the
+> first visit after a nap takes ~30–60 seconds to wake. That's normal.
+
+### Updating later
+
+Any change: `git add -A && git commit -m "..." && git push` — Render redeploys
+on its own.
+
+> **Local dev note:** since the provider is now `postgresql`, `npm run dev`
+> locally needs a Postgres URL. Simplest option: copy the Render database's
+> **External Database URL** into your local `.env` as `DATABASE_URL`, so local
+> and live share one database. Or just use the live site.
 
 ---
 
@@ -245,10 +248,11 @@ npm run dev                       # → http://localhost:3000
 - Sync key in-game: **F8**
 - Fallback: run `mod/uploader.ps1`
 
-**Render**
-- Push to GitHub → New → Blueprint → Apply
-- Switch `schema.prisma` provider to `postgresql` + commit a migration first
-- After deploy: run `npm run db:seed` in the Render shell
+**Render** (database + accounts are created automatically by the deploy)
+- Edit `prisma/seed.ts` (real logins + push tokens), commit
+- Create empty GitHub repo → `git remote add origin <url>` → `git push -u origin main`
+- render.com → New → Blueprint → pick the repo → Apply → wait for **Live**
+- Update later: `git add -A && git commit -m "..." && git push`
 
 **Default logins:** `sean / changeme1`, `friend / changeme2`
 (change in `prisma/seed.ts`; tokens are printed when you seed).
