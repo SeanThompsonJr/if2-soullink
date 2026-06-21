@@ -14,7 +14,11 @@ async function main() {
   for (const p of PLAYERS) {
     await prisma.user.upsert({
       where: { username: p.username },
-      update: { displayName: p.displayName, pushToken: p.pushToken },
+      update: {
+        displayName: p.displayName,
+        pushToken: p.pushToken,
+        passwordHash: hashPassword(p.password),
+      },
       create: {
         username: p.username,
         displayName: p.displayName,
