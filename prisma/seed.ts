@@ -6,8 +6,18 @@ const prisma = new PrismaClient();
 // Two players for the soul-link run. Change usernames/passwords as you like;
 // the pushToken is what each player pastes into their in-game mod config.
 const PLAYERS = [
-  { username: "sean", displayName: "Sean", password: "changeme1", pushToken: "sean-token-CHANGE-ME" },
-  { username: "friend", displayName: "Friend", password: "changeme2", pushToken: "friend-token-CHANGE-ME" },
+  {
+    username: "sean",
+    displayName: "Sean",
+    password: "sableye",
+    pushToken: "UvX19cxMxZjTt8c5NZUtsb1M8DdaLm",
+  },
+  {
+    username: "corron",
+    displayName: "corron",
+    password: "cinderace",
+    pushToken: "4Zn4gyZn3ts657f5ffzBeoktNMwFe2",
+  },
 ];
 
 async function main() {
