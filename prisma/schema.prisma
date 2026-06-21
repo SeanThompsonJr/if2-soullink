@@ -1,0 +1,57 @@
+// Local dev: SQLite (provider below = "sqlite", DATABASE_URL = file:./dev.db).
+// Render deploy: change provider to "postgresql" and point DATABASE_URL at the
+// Render Postgres instance, then run `prisma migrate deploy`.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  displayName  String
+  passwordHash String
+  // Secret the in-game mod sends to authenticate a party push.
+  pushToken    String   @unique
+  mons         Mon[]
+  createdAt    DateTime @default(now())
+}
+
+model Mon {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  slot      Int // 0-5 party position; -1 once boxed/removed
+  isFused   Boolean  @default(false)
+  headId    Int // national dex id of head (or the species id when not fused)
+  bodyId    Int? // national dex id of body; null when not a fusion
+  variant   String? // sprite art variant letter, e.g. "a"
+  nickname  String
+  level     Int      @default(1)
+  // alive | fainted | boxed
+  status    String   @default("alive")
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  linksAsA  SoulLink[] @relation("MonA")
+  linksAsB  SoulLink[] @relation("MonB")
+
+  @@index([userId])
+}
+
+model SoulLink {
+  id         String   @id @default(cuid())
+  monA       Mon      @relation("MonA", fields: [monAId], references: [id], onDelete: Cascade)
+  monAId     String
+  monB       Mon      @relation("MonB", fields: [monBId], references: [id], onDelete: Cascade)
+  monBId     String
+  sharedName String
+  // alive | dead
+  status     String   @default("alive")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

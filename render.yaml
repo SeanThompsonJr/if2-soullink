@@ -1,0 +1,30 @@
+# Render blueprint: one web service + one managed Postgres.
+#
+# Before deploying, switch prisma/schema.prisma datasource provider from
+# "sqlite" to "postgresql" and commit a fresh migration:
+#   1. set provider = "postgresql"
+#   2. (locally, against a Postgres URL) npx prisma migrate dev --name init
+#   3. commit prisma/migrations
+#
+# The build runs `prisma migrate deploy` so the DB schema is applied on deploy.
+
+databases:
+  - name: if2-soullink-db
+    plan: free
+
+services:
+  - type: web
+    name: if2-soullink
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npx prisma generate && npx prisma migrate deploy && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: if2-soullink-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SPRITE_BASE_URLS
+        value: https://ifd-spaces.sfo2.cdn.digitaloceanspaces.com/custom,https://ifd-spaces.sfo2.cdn.digitaloceanspaces.com/generated

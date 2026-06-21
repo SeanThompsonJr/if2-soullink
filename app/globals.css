@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0f1020;
+  --panel: #1a1c33;
+  --panel-2: #232544;
+  --ink: #e9ecff;
+  --muted: #9aa0c8;
+  --accent: #7c5cff;
+  --accent-2: #29d3a6;
+  --danger: #ff5d73;
+}
+
+html,
+body {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, #241a4d 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, #15324a 0%, transparent 55%),
+    var(--bg);
+  color: var(--ink);
+  min-height: 100%;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Crisp pixel-art sprites */
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
